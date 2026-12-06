@@ -43,3 +43,17 @@ config = "${mod_id}.mixins.json"
     versionRange = "[30.0,)"
     ordering = "NONE"
     side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId = "jade"
+    type = "optional"
+    versionRange = "[26.2,)"
+    ordering = "NONE"
+    side = "BOTH"
+
+[[dependencies.${mod_id}]]
+    modId = "curios"
+    type = "optional"
+    versionRange = "[16.0,)"
+    ordering = "NONE"
+    side = "BOTH"

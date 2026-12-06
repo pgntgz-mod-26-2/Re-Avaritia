@@ -1,6 +1,7 @@
 package committee.nova.mods.avaritia.util;
 
 import committee.nova.mods.avaritia.Const;
+import committee.nova.mods.avaritia.compat.curios.CuriosTools;
 import committee.nova.mods.avaritia.init.registry.ModItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
@@ -34,7 +35,10 @@ public final class InfinityElytraUtils {
     }
 
     public static ItemStack getInfinityElytraFromCuriosBackSlot(Player player) {
-        return ItemStack.EMPTY;
+        if (!Const.curios) {
+            return ItemStack.EMPTY;
+        }
+        return CuriosTools.getFirstItemFromCuriosSlot(player, BACK_SLOT, InfinityElytraUtils::isInfinityElytra);
     }
 
     public static boolean isUsingOtherFlightMode(Player player) {

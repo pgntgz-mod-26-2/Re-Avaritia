@@ -1,13 +1,16 @@
 package committee.nova.mods.avaritia;
 
+import committee.nova.mods.avaritia.compat.curios.AvaritiaCuriosPlugin;
 import committee.nova.mods.avaritia.core.singularity.SingularityReloadListener;
 import committee.nova.mods.avaritia.init.config.ModConfig;
 import committee.nova.mods.avaritia.init.registry.*;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLConstructModEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,7 +45,15 @@ public class Avaritia {
         ModRecipeSerializers.SERIALIZERS.register(modEventBus);
         ModIngredients.INGREDIENT.register(modEventBus);
 
+        modEventBus.addListener(this::constructMod);
         modEventBus.addListener(this::setup);
+    }
+
+    private void constructMod(final FMLConstructModEvent event)
+    {
+        if(ModList.get().isLoaded("curios")) {
+            MOD_EVENT_BUS.addListener(AvaritiaCuriosPlugin::registerCapabilities);
+        }
     }
 
     public void setup(final FMLCommonSetupEvent event) {
