@@ -12,9 +12,7 @@ import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -291,7 +289,6 @@ public final class AvaritiaItemModelRenderers {
             // order(1) 与无深度写入的 effect RenderType 配合，保证基础模型和遮罩效果同时可见。
             submitNodeCollector.order(ITEM_EFFECT_OVERLAY_SUBMIT_ORDER)
                     .submitCustomGeometry(poseStack, argument.renderType(), (pose, buffer) -> {
-                        flushBaseLayers(argument.baseRenderTypes(), hasFoil);
                         QuadInstance instance = new QuadInstance();
                         instance.setColor(-1);
                         instance.setLightCoords(lightCoords);
@@ -301,17 +298,6 @@ public final class AvaritiaItemModelRenderers {
                             buffer.putBakedQuad(pose, quad, instance);
                         }
                     });
-        }
-
-        private static void flushBaseLayers(List<RenderType> baseRenderTypes, boolean hasFoil) {
-            // 26.1 会晚于动态共享缓冲区刷新固定物品缓冲区，因此必须在写入覆盖层前定向结束基础层。
-            MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
-            for (RenderType baseRenderType : baseRenderTypes) {
-                bufferSource.endBatch(baseRenderType);
-                if (hasFoil) {
-                    bufferSource.endBatch(ItemFeatureRenderer.getFoilRenderType(baseRenderType, true));
-                }
-            }
         }
 
         @Override

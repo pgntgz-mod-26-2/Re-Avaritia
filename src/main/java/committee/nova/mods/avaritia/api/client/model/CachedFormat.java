@@ -77,47 +77,50 @@ public class CachedFormat {
 
         for (int i = 0; i < elementCount; i++) {
             VertexFormatElement element = elements.get(i);
-            if (element == VertexFormatElement.POSITION) {
-                if (hasPosition) {
-                    throw new IllegalStateException("Found 2 position elements..");
-                }
-                hasPosition = true;
-                positionIndex = i;
-            } else if (element == VertexFormatElement.NORMAL) {
-                if (hasNormal) {
-                    throw new IllegalStateException("Found 2 normal elements..");
-                }
-                hasNormal = true;
-                normalIndex = i;
-            } else if (element == VertexFormatElement.COLOR) {
-                if (hasColor) {
-                    throw new IllegalStateException("Found 2 color elements..");
-                }
-                hasColor = true;
-                colorIndex = i;
-            } else if (element == VertexFormatElement.UV0 || element == VertexFormatElement.UV1 || element == VertexFormatElement.UV2) {
-                switch (element.index()) {
-                    case 0 -> {
-                        if (hasUV) {
-                            throw new IllegalStateException("Found 2 UV elements..");
-                        }
-                        hasUV = true;
-                        uvIndex = i;
+            switch (element.name()) {
+                case DefaultVertexFormat.POSITION_SEMANTIC_NAME -> {
+                    if (hasPosition) {
+                        throw new IllegalStateException("Found 2 position elements..");
                     }
-                    case 1 -> {
-                        if (hasOverlay) {
-                            throw new IllegalStateException("Found 2 Overlay elements..");
-                        }
-                        hasOverlay = true;
-                        overlayIndex = i;
+                    hasPosition = true;
+                    positionIndex = i;
+                }
+                case DefaultVertexFormat.NORMAL_SEMANTIC_NAME -> {
+                    if (hasNormal) {
+                        throw new IllegalStateException("Found 2 normal elements..");
                     }
-                    case 2 -> {
-                        if (hasLightMap) {
-                            throw new IllegalStateException("Found 2 LightMap elements..");
-                        }
-                        hasLightMap = true;
-                        lightMapIndex = i;
+                    hasNormal = true;
+                    normalIndex = i;
+                }
+                case DefaultVertexFormat.COLOR_SEMANTIC_NAME -> {
+                    if (hasColor) {
+                        throw new IllegalStateException("Found 2 color elements..");
                     }
+                    hasColor = true;
+                    colorIndex = i;
+                }
+                case DefaultVertexFormat.UV0_SEMANTIC_NAME -> {
+                    if (hasUV) {
+                        throw new IllegalStateException("Found 2 UV elements..");
+                    }
+                    hasUV = true;
+                    uvIndex = i;
+                }
+                case DefaultVertexFormat.UV1_SEMANTIC_NAME -> {
+                    if (hasOverlay) {
+                        throw new IllegalStateException("Found 2 Overlay elements..");
+                    }
+                    hasOverlay = true;
+                    overlayIndex = i;
+                }
+                case DefaultVertexFormat.UV2_SEMANTIC_NAME -> {
+                    if (hasLightMap) {
+                        throw new IllegalStateException("Found 2 LightMap elements..");
+                    }
+                    hasLightMap = true;
+                    lightMapIndex = i;
+                }
+                default -> {
                 }
             }
         }

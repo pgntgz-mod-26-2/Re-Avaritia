@@ -16,6 +16,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
@@ -113,7 +114,7 @@ public final class NeutronWolfArmorHandler {
         if (!(event.getEntity() instanceof LivingEntity wolf) || wolf.level().isClientSide()) {
             return;
         }
-        if (wolf.getType() != EntityType.WOLF || wolf.tickCount % TICK_INTERVAL != 0) {
+        if (wolf.getType() != EntityTypes.WOLF || wolf.tickCount % TICK_INTERVAL != 0) {
             return;
         }
         syncHealthBonus(wolf);
@@ -242,7 +243,7 @@ public final class NeutronWolfArmorHandler {
 
     private static boolean isArmoredWolf(LivingEntity entity) {
         return entity.isAlive()
-                && entity.getType() == EntityType.WOLF
+                && entity.getType() == EntityTypes.WOLF
                 && entity.getItemBySlot(EquipmentSlot.BODY).is(ModItems.neutron_wolf_armor.get());
     }
 

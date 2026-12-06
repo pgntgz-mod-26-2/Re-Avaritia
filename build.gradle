@@ -35,6 +35,7 @@ configurations {
     gameTestRuntimeOnly.extendsFrom runtimeOnly
 }
 repositories {
+    mavenLocal()
     mavenCentral()
 
     exclusiveContent {
@@ -165,22 +166,6 @@ dependencies {
     // MixinExtras — needed by RecipeManagerMixin @Local
     implementation libs.mixinextras
 
-    // JEI (compile only, not bundled)
-    compileOnly libs.jei.api
-    runtimeOnly libs.jei.runtime
-
-    // Jade
-    implementation libs.jade
-
-    // Curios API
-    implementation libs.curios.neoforge
-
-    // KubeJS integration (compile only, optional at runtime)
-    compileOnly libs.kubejs.neoforge
-    compileOnly libs.rhino
-    // Equivox API: optional integration, never bundled or added to runtime.
-    compileOnly("curse.maven:equivox-1597601:9035756") { transitive = false }
-
     // Lombok
     compileOnly libs.lombok
     annotationProcessor libs.lombok
@@ -248,4 +233,6 @@ idea {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs.add('-Xlint:-removal')
+    options.compilerArgs.add('-Xmaxerrs')
+    options.compilerArgs.add('2000')
 }

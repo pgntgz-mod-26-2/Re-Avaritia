@@ -34,7 +34,7 @@ public class InfinityShieldRender implements NoDataSpecialModelRenderer {
             PoseStack modelPose = new PoseStack();
             modelPose.last().set(pose);
             modelPose.scale(1.0F, -1.0F, -1.0F);
-            this.model.renderToBuffer(modelPose, vertexConsumer, packedLight, packedOverlay);
+            this.model.renderToBuffer(modelPose, vertexConsumer, packedLight, packedOverlay, -1);
         });
     }
 

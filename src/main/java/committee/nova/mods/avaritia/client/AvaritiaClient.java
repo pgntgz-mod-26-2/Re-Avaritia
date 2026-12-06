@@ -321,15 +321,15 @@ public class AvaritiaClient {
         Minecraft minecraft = Minecraft.getInstance();
 
         while (CONFIG_KEY.consumeClick()) {
-            minecraft.setScreen(new AvaritiaConfigScreen(minecraft.screen));
+            minecraft.gui.setScreen(new AvaritiaConfigScreen(minecraft.gui.screen()));
         }
 
         while (FILTER_KEY.consumeClick()) {
             if (minecraft.player == null) continue;
-            if (minecraft.screen instanceof ItemFilterScreen) {
-                minecraft.setScreen(null);
+            if (minecraft.gui.screen() instanceof ItemFilterScreen) {
+                minecraft.gui.setScreen(null);
             } else if (minecraft.player.getMainHandItem().getItem() instanceof IFilterItem) {
-                minecraft.setScreen(new ItemFilterScreen());
+                minecraft.gui.setScreen(new ItemFilterScreen());
             }
         }
 
@@ -420,7 +420,7 @@ public class AvaritiaClient {
 
     /*private static void handleInfinityElytraControls(Minecraft minecraft) {
         Player player = minecraft.player;
-        if (player == null || minecraft.level == null || minecraft.screen != null) {
+        if (player == null || minecraft.level == null || minecraft.gui.screen() != null) {
            resetInfinityElytraControls();
             return;
         }

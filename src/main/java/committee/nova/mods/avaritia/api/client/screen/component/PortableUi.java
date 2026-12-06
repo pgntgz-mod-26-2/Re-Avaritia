@@ -99,8 +99,8 @@ public final class PortableUi {
 
     public static void confirm(Screen parent, Component title, Component message, Runnable confirmed) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen == parent) {
-            minecraft.pushGuiLayer(new Confirmation(parent, title, message, confirmed));
+        if (minecraft.gui.screen() == parent) {
+            minecraft.gui.pushScreenLayer(new Confirmation(parent, title, message, confirmed));
         }
     }
 
@@ -112,8 +112,8 @@ public final class PortableUi {
     public static void prompt(Screen parent, Component title, String initial, int maxLength,
                               boolean allowBlank, List<String> suggestions, Consumer<String> confirmed) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen == parent) {
-            minecraft.pushGuiLayer(new Prompt(parent, title, initial, maxLength, allowBlank, suggestions, confirmed));
+        if (minecraft.gui.screen() == parent) {
+            minecraft.gui.pushScreenLayer(new Prompt(parent, title, initial, maxLength, allowBlank, suggestions, confirmed));
         }
     }
 
@@ -141,11 +141,11 @@ public final class PortableUi {
 
         protected final boolean finish() {
             Minecraft minecraft = Minecraft.getInstance();
-            if (finished || minecraft.screen != this) {
+            if (finished || minecraft.gui.screen() != this) {
                 return false;
             }
             finished = true;
-            minecraft.popGuiLayer();
+            minecraft.gui.popScreenLayer();
             return true;
         }
 

@@ -2,6 +2,7 @@ package committee.nova.mods.avaritia.mixin;
 
 import committee.nova.mods.avaritia.common.item.tools.infinity.InfinityShieldItem;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -14,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class PlayerMixin {
 
     @Inject(method = "blockUsingItem", at = @At("HEAD"), cancellable = true)
-    private void onBlockUsingItem(ServerLevel level, LivingEntity entity, CallbackInfo ci) {
+    private void onBlockUsingItem(ServerLevel level, LivingEntity entity, DamageSource damageSource, float damageAmount, CallbackInfo ci) {
         Player player = (Player) (Object) this;
         ItemStack useItem = player.getUseItem();
 

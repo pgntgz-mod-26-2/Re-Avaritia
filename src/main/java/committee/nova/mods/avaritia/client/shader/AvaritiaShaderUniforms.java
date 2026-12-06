@@ -3,8 +3,13 @@ package committee.nova.mods.avaritia.client.shader;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
+import committee.nova.mods.avaritia.Const;
 import net.minecraft.client.renderer.DynamicUniformStorage;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.FlipFrameEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.ByteBuffer;
@@ -12,6 +17,7 @@ import java.util.EnumMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
+@EventBusSubscriber(modid = Const.MOD_ID, value = Dist.CLIENT)
 public final class AvaritiaShaderUniforms {
     public static final String UNIFORM_NAME = "AvaritiaCosmic";
 
@@ -70,6 +76,11 @@ public final class AvaritiaShaderUniforms {
         if (slice != null) {
             renderPass.setUniform(UNIFORM_NAME, slice);
         }
+    }
+
+    @SubscribeEvent
+    public static void onFlipFrame(FlipFrameEvent event) {
+        endFrame();
     }
 
     public static void endFrame() {

@@ -15,14 +15,9 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.fml.ModList;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.SlotResult;
 
 import java.text.DecimalFormat;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -41,7 +36,7 @@ public class Const {
     public static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     public static final GameProfile AVARITIA_FAKE_PLAYER = new GameProfile(UUID.fromString("32283731-bbef-487c-bb69-c7e32f84ed27"), "[Avaritia]");
     public static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat(",###");
-    public static final boolean curios = ModList.get().isLoaded("curios");
+    public static final boolean curios = false;
 
 
     public static Identifier rl(String path) {
@@ -65,13 +60,6 @@ public class Const {
     }
 
     public static <T> T checkExtraSlots(Player player, Predicate<ItemStack> is, T def, Function<ItemStack, T> map) {
-        if(curios) {
-            AtomicReference<List<SlotResult>> s = new AtomicReference<>(new ArrayList<>());
-            CuriosApi.getCuriosInventory(player).ifPresent(curiosInventory -> {
-                s.set(curiosInventory.findCurios(is));
-            });
-            if(!s.get().isEmpty())return map.apply(s.get().get(0).stack());
-        }
         return def;
     }
 }

@@ -1,12 +1,12 @@
 package committee.nova.mods.avaritia.api.client.render;
 
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.block.FluidModel;
@@ -128,15 +128,17 @@ public final class FluidItemRender {
         }
 
         try (ByteBufferBuilder builder = new ByteBufferBuilder(DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize() * 4)) {
-            BufferBuilder buffer = new BufferBuilder(builder, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            BufferBuilder buffer = new BufferBuilder(builder, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             VertexConsumer consumer = sprite.wrap(buffer);
             consumer.addVertex(poseStack.last(), x1, y2, zIndex).setUv(minU, maxV).setColor(r, g, b, blending ? a : 255);
             consumer.addVertex(poseStack.last(), x2, y2, zIndex).setUv(maxU, maxV).setColor(r, g, b, blending ? a : 255);
             consumer.addVertex(poseStack.last(), x2, y1, zIndex).setUv(maxU, minV).setColor(r, g, b, blending ? a : 255);
             consumer.addVertex(poseStack.last(), x1, y1, zIndex).setUv(minU, minV).setColor(r, g, b, blending ? a : 255);
 
-            MeshData mesh = buffer.buildOrThrow();
-            RenderTypes.itemTranslucent(sprite.atlasLocation()).draw(mesh);
+            try (MeshData mesh = buffer.buildOrThrow()) {
+                // Unused legacy immediate fluid quad path; 26.2 draws via SubmitNodeCollector/PreparedRenderType.
+                RenderTypes.itemTranslucent(sprite.atlasLocation()).prepare();
+            }
         }
     }
 

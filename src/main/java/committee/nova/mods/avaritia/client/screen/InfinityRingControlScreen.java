@@ -105,22 +105,22 @@ public final class InfinityRingControlScreen extends Screen {
     public static void open(S2CInfinityRingOpenPack packet) {
         Minecraft minecraft = Minecraft.getInstance();
         if (packet.create()) {
-            minecraft.setScreen(new InfinityRingCreateScreen(
+            minecraft.gui.setScreen(new InfinityRingCreateScreen(
                     packet.terrain(), packet.time(), packet.weather(), packet.access()));
             return;
         }
-        Screen root = PortableUi.root(minecraft.screen);
+        Screen root = PortableUi.root(minecraft.gui.screen());
         if (root instanceof InfinityRingControlScreen screen && screen.owner.equals(packet.owner())) {
             screen.apply(packet);
             return;
         }
-        minecraft.setScreen(new InfinityRingControlScreen(
+        minecraft.gui.setScreen(new InfinityRingControlScreen(
                 packet.time(), packet.weather(), packet.access(), packet.friends(),
                 packet.owner(), packet.canDelete()));
     }
 
     public static void acceptSpawn(S2CInfinityRingSpawnPack packet) {
-        Screen root = PortableUi.root(Minecraft.getInstance().screen);
+        Screen root = PortableUi.root(Minecraft.getInstance().gui.screen());
         if (!(root instanceof InfinityRingControlScreen screen) || !screen.owner.equals(packet.owner())
                 || !packet.request().equals(screen.pendingSpawnRequest)) {
             return;

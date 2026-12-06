@@ -20,8 +20,8 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentPatch;
@@ -248,25 +248,25 @@ public class AvaritiaRecipeProvider extends RecipeProvider {
                         .put('f', Items.END_CRYSTAL)
                         .put('g', ModItems.neutron_pile.get()),
                 "has_neutron_pile", has(ModItems.neutron_pile.get()));
-        musicDisc(output, Items.MUSIC_DISC_13, Items.YELLOW_DYE, "music_disc_13");
-        musicDisc(output, Items.MUSIC_DISC_CAT, Items.GREEN_DYE, "music_disc_cat");
-        musicDisc(output, Items.MUSIC_DISC_BLOCKS, Items.ORANGE_DYE, "music_disc_blocks");
-        musicDisc(output, Items.MUSIC_DISC_CHIRP, Items.RED_DYE, "music_disc_chirp");
-        musicDisc(output, Items.MUSIC_DISC_FAR, Items.LIME_DYE, "music_disc_far");
-        musicDisc(output, Items.MUSIC_DISC_MALL, Items.PURPLE_DYE, "music_disc_mall");
-        musicDisc(output, Items.MUSIC_DISC_MELLOHI, Items.MAGENTA_DYE, "music_disc_mellohi");
-        musicDisc(output, Items.MUSIC_DISC_STAL, Items.BLACK_DYE, "music_disc_stal");
-        musicDisc(output, Items.MUSIC_DISC_STRAD, Items.WHITE_DYE, "music_disc_strad");
-        musicDisc(output, Items.MUSIC_DISC_WARD, Items.CYAN_DYE, "music_disc_ward");
+        musicDisc(output, Items.MUSIC_DISC_13, Items.DYE.yellow(), "music_disc_13");
+        musicDisc(output, Items.MUSIC_DISC_CAT, Items.DYE.green(), "music_disc_cat");
+        musicDisc(output, Items.MUSIC_DISC_BLOCKS, Items.DYE.orange(), "music_disc_blocks");
+        musicDisc(output, Items.MUSIC_DISC_CHIRP, Items.DYE.red(), "music_disc_chirp");
+        musicDisc(output, Items.MUSIC_DISC_FAR, Items.DYE.lime(), "music_disc_far");
+        musicDisc(output, Items.MUSIC_DISC_MALL, Items.DYE.purple(), "music_disc_mall");
+        musicDisc(output, Items.MUSIC_DISC_MELLOHI, Items.DYE.magenta(), "music_disc_mellohi");
+        musicDisc(output, Items.MUSIC_DISC_STAL, Items.DYE.black(), "music_disc_stal");
+        musicDisc(output, Items.MUSIC_DISC_STRAD, Items.DYE.white(), "music_disc_strad");
+        musicDisc(output, Items.MUSIC_DISC_WARD, Items.DYE.cyan(), "music_disc_ward");
         extremeShaped(output, minecraftKey("music_disc_11"), RecipeCategory.MISC, Items.MUSIC_DISC_11, 1,
                 new String[]{"a a", " a ", "a a"},
                 keyMap().put('a', ModItems.record_fragment.get()),
                 "has_record_fragment", has(ModItems.record_fragment.get()));
-        musicDisc(output, Items.MUSIC_DISC_WAIT, Items.LIGHT_BLUE_DYE, "music_disc_wait");
+        musicDisc(output, Items.MUSIC_DISC_WAIT, Items.DYE.lightBlue(), "music_disc_wait");
         musicDisc(output, Items.MUSIC_DISC_PIGSTEP, Items.NETHER_GOLD_ORE, "music_disc_pigstep");
         musicDisc(output, Items.MUSIC_DISC_OTHERSIDE, Items.GRASS_BLOCK, "music_disc_otherside");
         musicDisc(output, Items.MUSIC_DISC_5, Items.ECHO_SHARD, "music_disc_5");
-        musicDisc(output, Items.MUSIC_DISC_RELIC, Blocks.WAXED_WEATHERED_COPPER, "music_disc_relic");
+        musicDisc(output, Items.MUSIC_DISC_RELIC, Blocks.COPPER_BLOCK.waxed().weathered(), "music_disc_relic");
     }
 
     private void craftingTableRecipes(RecipeOutput output) {

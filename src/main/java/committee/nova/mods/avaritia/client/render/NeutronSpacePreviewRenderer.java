@@ -2,6 +2,7 @@ package committee.nova.mods.avaritia.client.render;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import committee.nova.mods.avaritia.Const;
@@ -12,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
@@ -22,10 +22,10 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.ColorResolver;
@@ -43,6 +43,12 @@ import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEven
 import net.neoforged.neoforge.model.data.ModelData;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2f;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * Snapshot preview submitted through native PIP.
@@ -147,8 +153,8 @@ public final class NeutronSpacePreviewRenderer {
     }
 
     private static final class PipRenderer extends PictureInPictureRenderer<PreviewState> {
-        private PipRenderer(MultiBufferSource.BufferSource bufferSource) {
-            super(bufferSource);
+        private PipRenderer() {
+            super();
         }
 
         @Override
@@ -157,9 +163,9 @@ public final class NeutronSpacePreviewRenderer {
         }
 
         @Override
-        protected void renderToTexture(PreviewState state, PoseStack poseStack) {
+        protected void renderToTexture(PreviewState state, PoseStack poseStack, SubmitNodeCollector collector) {
             Minecraft minecraft = Minecraft.getInstance();
-            minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
+            minecraft.gameRenderer.lighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
             NeutronSpacePreview preview = state.preview();
             NeutronSpacePreviewLevel snapshot = state.snapshot();
             int sizeX = Math.max(1, preview.sizeX());
@@ -177,6 +183,7 @@ public final class NeutronSpacePreviewRenderer {
             BlockStateModelSet models = minecraft.getModelManager().getBlockStateModelSet();
             ModelBlockRenderer blockRenderer = new ModelBlockRenderer(true, true, minecraft.getBlockColors());
             FluidRenderer fluidRenderer = new FluidRenderer(minecraft.getModelManager().getFluidStateModelSet());
+            Map<ChunkSectionLayer, List<Consumer<VertexConsumer>>> layerOps = new EnumMap<>(ChunkSectionLayer.class);
             int count = Math.min(preview.positions().length, preview.states().length);
             for (int i = 0; i < count; i++) {
                 int packed = preview.positions()[i];
@@ -186,25 +193,36 @@ public final class NeutronSpacePreviewRenderer {
                 BlockPos pos = new BlockPos(x, y, z);
                 BlockState blockState = snapshot.getBlockState(pos);
                 if (blockState.getRenderShape() == RenderShape.MODEL) {
-                    tessellateModel(poseStack, blockRenderer, models, getter, pos, blockState);
+                    tessellateModel(poseStack, blockRenderer, models, getter, pos, blockState, layerOps);
                 }
                 FluidState fluid = blockState.getFluidState();
                 if (!fluid.isEmpty()) {
-                    tessellateFluid(poseStack, fluidRenderer, getter, pos, blockState, fluid);
+                    tessellateFluid(poseStack, fluidRenderer, getter, pos, blockState, fluid, layerOps);
                 }
             }
 
-            FeatureRenderDispatcher features = minecraft.gameRenderer.getFeatureRenderDispatcher();
-            SubmitNodeCollector collector = features.getSubmitNodeStorage();
+            PoseStack identityPose = new PoseStack();
+            for (Map.Entry<ChunkSectionLayer, List<Consumer<VertexConsumer>>> entry : layerOps.entrySet()) {
+                List<Consumer<VertexConsumer>> ops = entry.getValue();
+                if (ops.isEmpty()) {
+                    continue;
+                }
+                collector.submitCustomGeometry(identityPose, layerType(entry.getKey()), (ignoredPose, vc) -> {
+                    for (Consumer<VertexConsumer> op : ops) {
+                        op.accept(vc);
+                    }
+                });
+            }
+
             CameraRenderState camera = new CameraRenderState();
             for (BlockEntity blockEntity : snapshot.blockEntities()) {
                 submitBlockEntity(minecraft, blockEntity, poseStack, collector, camera);
             }
-            features.renderAllFeatures();
         }
 
         private void tessellateModel(PoseStack poseStack, ModelBlockRenderer blockRenderer, BlockStateModelSet models,
-                                     SnapshotTintGetter getter, BlockPos pos, BlockState blockState) {
+                                     SnapshotTintGetter getter, BlockPos pos, BlockState blockState,
+                                     Map<ChunkSectionLayer, List<Consumer<VertexConsumer>>> layerOps) {
             BlockStateModel model = models.get(blockState);
             poseStack.pushPose();
             poseStack.translate(pos.getX(), pos.getY(), pos.getZ());
@@ -212,7 +230,10 @@ public final class NeutronSpacePreviewRenderer {
                     (ox, oy, oz, quad, instance) -> {
                         poseStack.pushPose();
                         poseStack.translate(ox, oy, oz);
-                        bufferSource.getBuffer(layerType(quad.materialInfo().layer())).putBakedQuad(poseStack.last(), quad, instance);
+                        PoseStack.Pose capturedPose = poseStack.last().copy();
+                        ChunkSectionLayer layer = quad.materialInfo().layer();
+                        layerOps.computeIfAbsent(layer, k -> new ArrayList<>())
+                                .add(vc -> vc.putBakedQuad(capturedPose, quad, instance));
                         poseStack.popPose();
                     },
                     0.0F, 0.0F, 0.0F, getter, pos, blockState, model, blockState.getSeed(pos));
@@ -220,11 +241,13 @@ public final class NeutronSpacePreviewRenderer {
         }
 
         private void tessellateFluid(PoseStack poseStack, FluidRenderer fluidRenderer, SnapshotTintGetter getter,
-                                     BlockPos pos, BlockState blockState, FluidState fluid) {
+                                     BlockPos pos, BlockState blockState, FluidState fluid,
+                                     Map<ChunkSectionLayer, List<Consumer<VertexConsumer>>> layerOps) {
             poseStack.pushPose();
             poseStack.translate(pos.getX() & ~15, pos.getY() & ~15, pos.getZ() & ~15);
-            PoseStack.Pose pose = poseStack.last();
-            fluidRenderer.tesselate(getter, pos, layer -> new PosedConsumer(bufferSource.getBuffer(layerType(layer)), pose),
+            PoseStack.Pose pose = poseStack.last().copy();
+            fluidRenderer.tesselate(getter, pos,
+                    layer -> new RecordingPosedConsumer(layerOps.computeIfAbsent(layer, k -> new ArrayList<>()), pose),
                     blockState, fluid);
             poseStack.popPose();
         }
@@ -328,59 +351,60 @@ public final class NeutronSpacePreviewRenderer {
         }
     }
 
-    private static final class PosedConsumer implements VertexConsumer {
-        private final VertexConsumer inner;
+    private static final class RecordingPosedConsumer implements VertexConsumer {
+        private final List<Consumer<VertexConsumer>> ops;
         private final PoseStack.Pose pose;
 
-        private PosedConsumer(VertexConsumer inner, PoseStack.Pose pose) {
-            this.inner = inner;
+        private RecordingPosedConsumer(List<Consumer<VertexConsumer>> ops, PoseStack.Pose pose) {
+            this.ops = ops;
             this.pose = pose;
         }
 
         @Override
         public VertexConsumer addVertex(float x, float y, float z) {
-            return inner.addVertex(pose, x, y, z);
+            ops.add(vc -> vc.addVertex(pose, x, y, z));
+            return this;
         }
 
         @Override
         public VertexConsumer setColor(int r, int g, int b, int a) {
-            inner.setColor(r, g, b, a);
+            ops.add(vc -> vc.setColor(r, g, b, a));
             return this;
         }
 
         @Override
         public VertexConsumer setColor(int color) {
-            inner.setColor(color);
+            ops.add(vc -> vc.setColor(color));
             return this;
         }
 
         @Override
         public VertexConsumer setUv(float u, float v) {
-            inner.setUv(u, v);
+            ops.add(vc -> vc.setUv(u, v));
             return this;
         }
 
         @Override
         public VertexConsumer setUv1(int u, int v) {
-            inner.setUv1(u, v);
+            ops.add(vc -> vc.setUv1(u, v));
             return this;
         }
 
         @Override
         public VertexConsumer setUv2(int u, int v) {
-            inner.setUv2(u, v);
+            ops.add(vc -> vc.setUv2(u, v));
             return this;
         }
 
         @Override
         public VertexConsumer setNormal(float x, float y, float z) {
-            inner.setNormal(pose, x, y, z);
+            ops.add(vc -> vc.setNormal(pose, x, y, z));
             return this;
         }
 
         @Override
         public VertexConsumer setLineWidth(float width) {
-            inner.setLineWidth(width);
+            ops.add(vc -> vc.setLineWidth(width));
             return this;
         }
     }

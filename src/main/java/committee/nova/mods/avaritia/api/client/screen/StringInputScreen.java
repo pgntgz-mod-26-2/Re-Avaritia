@@ -116,7 +116,7 @@ public class StringInputScreen extends Screen {
     @Override
     protected void init() {
         if (this.shouldClose != null && Boolean.TRUE.equals(this.shouldClose.get())) {
-            Minecraft.getInstance().setScreen(previousScreen);
+            Minecraft.getInstance().gui.setScreen(previousScreen);
             return;
         }
         String retainedValue = inputField == null ? defaultValue : inputField.getValue();
@@ -125,34 +125,40 @@ public class StringInputScreen extends Screen {
         errorBounds = PortableLayout.inset(content, 0, 28, 0, 0);
         footer = PortableLayout.inset(panel, 12, Math.max(0, panel.height() - 32), 12, 12);
         this.inputField = new EditBox(font, content.left(), content.top(), content.width(),
-                Math.min(20, content.height()), messageText);
+                Math.min(20, content.height()), messageText) {
+            @Override
+            public void insertText(String textToWrite) {
+                String before = this.getValue();
+                super.insertText(textToWrite);
+                if (StringUtils.isNotNullOrEmpty(validator) && !this.getValue().matches(validator)) {
+                    this.setValue(before);
+                }
+            }
+        };
         this.inputField.setMaxLength(Integer.MAX_VALUE);
-        if (StringUtils.isNotNullOrEmpty(validator)) {
-            this.inputField.setFilter(s -> s.matches(validator));
-        }
         this.inputField.setValue(retainedValue);
         this.addRenderableWidget(UiInspector.name(this.inputField, "input.value"));
         int buttonWidth = Math.max(0, (footer.width() - 8) / 2);
         this.submitButton = PortableUi.button(footer.right() - buttonWidth, footer.top(), buttonWidth, footer.height(), CommonComponents.GUI_CANCEL, button -> {
             String value = this.inputField.getValue();
             if (StringUtils.isNullOrEmpty(value)) {
-                Minecraft.getInstance().setScreen(previousScreen);
+                Minecraft.getInstance().gui.setScreen(previousScreen);
             } else if (onDataReceived1 != null) {
                 onDataReceived1.accept(value);
-                Minecraft.getInstance().setScreen(previousScreen);
+                Minecraft.getInstance().gui.setScreen(previousScreen);
             } else if (onDataReceived2 != null) {
                 String result = onDataReceived2.apply(value);
                 if (StringUtils.isNotNullOrEmpty(result)) {
                     this.errorText = Component.literal(result).withStyle(net.minecraft.ChatFormatting.RED);
                     updateErrorLines();
                 } else {
-                    Minecraft.getInstance().setScreen(previousScreen);
+                    Minecraft.getInstance().gui.setScreen(previousScreen);
                 }
             }
         });
         this.addRenderableWidget(UiInspector.name(this.submitButton, "input.submit"));
         this.addRenderableWidget(UiInspector.name(PortableUi.button(footer.left(), footer.top(), buttonWidth, footer.height(),
-                CommonComponents.GUI_CANCEL, button -> Minecraft.getInstance().setScreen(previousScreen)), "input.cancel"));
+                CommonComponents.GUI_CANCEL, button -> Minecraft.getInstance().gui.setScreen(previousScreen)), "input.cancel"));
         inputField.setResponder(text -> submitButton.setMessage(text.isEmpty() ? CommonComponents.GUI_CANCEL : Component.literal("提交")));
         submitButton.setMessage(retainedValue.isEmpty() ? CommonComponents.GUI_CANCEL : Component.literal("提交"));
         updateErrorLines();
@@ -191,7 +197,7 @@ public class StringInputScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() == GLFW.GLFW_MOUSE_BUTTON_4) {
-            Minecraft.getInstance().setScreen(previousScreen);
+            Minecraft.getInstance().gui.setScreen(previousScreen);
             return true;
         }
         return super.mouseClicked(event, doubleClick);
@@ -200,7 +206,7 @@ public class StringInputScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (event.key() == GLFW.GLFW_KEY_BACKSPACE && (this.inputField == null || !this.inputField.isFocused())) {
-            Minecraft.getInstance().setScreen(previousScreen);
+            Minecraft.getInstance().gui.setScreen(previousScreen);
             return true;
         }
         return super.keyPressed(event);

@@ -1,11 +1,9 @@
 package committee.nova.mods.avaritia.api.utils;
 
-import committee.nova.mods.avaritia.compat.curios.CuriosTools;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
@@ -168,11 +166,6 @@ public class InventoryUtils {
      * @return 找到的值
      */
     public static ItemStack findItemInInv(Player player, Predicate<ItemStack> is, Function<ItemStack, ItemStack> map) {
-        if (ModList.get().isLoaded("curios")) {
-            ItemStack resultStack = CuriosTools.getFirstItemFromCuriosInv(player, is);
-            if (!resultStack.isEmpty()) return map.apply(resultStack);
-        }
-        //从饰品栏中获取
         if (is.test(player.getMainHandItem())) return map.apply(player.getMainHandItem());
         if (is.test(player.getOffhandItem())) return map.apply(player.getOffhandItem());
         Inventory inv = player.getInventory();

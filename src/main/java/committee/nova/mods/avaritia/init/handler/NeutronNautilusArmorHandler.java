@@ -5,6 +5,7 @@ import committee.nova.mods.avaritia.init.config.ModConfig;
 import committee.nova.mods.avaritia.init.registry.ModItems;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -54,7 +55,7 @@ public final class NeutronNautilusArmorHandler {
         if (!(event.getEntity() instanceof LivingEntity entity) || entity.level().isClientSide()) {
             return;
         }
-        if (entity.getType() != EntityType.NAUTILUS || !isArmoredNautilus(entity)) {
+        if (entity.getType() != EntityTypes.NAUTILUS || !isArmoredNautilus(entity)) {
             return;
         }
         if (shouldRefillAir(entity)) {
@@ -83,7 +84,7 @@ public final class NeutronNautilusArmorHandler {
 
     private static boolean isArmoredNautilus(LivingEntity entity) {
         return entity.isAlive()
-                && entity.getType() == EntityType.NAUTILUS
+                && entity.getType() == EntityTypes.NAUTILUS
                 && entity.getItemBySlot(EquipmentSlot.BODY).is(ModItems.neutron_nautilus_armor.get());
     }
 }

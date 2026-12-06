@@ -1,9 +1,5 @@
 package committee.nova.mods.avaritia.api.client.render;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,35 +12,6 @@ public class CosmicRenderQueue {
     }
 
     public static void renderAll() {
-
-        if (QUEUE.isEmpty()) {
-            return;
-        }
-
-        Minecraft mc = Minecraft.getInstance();
-
-        MultiBufferSource.BufferSource source =
-                mc.renderBuffers().bufferSource();
-
-        for (CosmicRenderCall call : QUEUE) {
-
-            PoseStack poseStack = new PoseStack();
-
-            poseStack.last().pose().set(call.pose);
-            poseStack.last().normal().set(call.normal);
-
-            call.model.renderCosmicLayer(
-                    call.stack,
-                    call.context,
-                    poseStack,
-                    source,
-                    call.light,
-                    call.overlay
-            );
-        }
-
-        source.endBatch();
-
         QUEUE.clear();
     }
 }

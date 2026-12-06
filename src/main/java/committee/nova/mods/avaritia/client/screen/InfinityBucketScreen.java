@@ -417,7 +417,7 @@ public class InfinityBucketScreen extends BaseContainerScreen<InfinityBucketMenu
     }
 
     private boolean overlayOpen() {
-        return contextMenu.isOpen() || Minecraft.getInstance().screen != this;
+        return contextMenu.isOpen() || Minecraft.getInstance().gui.screen() != this;
     }
 
     @Override

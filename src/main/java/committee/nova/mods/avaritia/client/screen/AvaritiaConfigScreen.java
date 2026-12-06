@@ -264,7 +264,7 @@ public class AvaritiaConfigScreen extends Screen {
         }).bounds(width / 2 - 102, height - 30, 100, 20).build(), "config.reset"));
         backButton = addRenderableWidget(UiInspector.name(Button.builder(Component.translatable("gui.back"), btn -> {
             ModConfig.save();
-            minecraft.setScreen(parent);
+            minecraft.gui.setScreen(parent);
         }).bounds(width / 2 + 2, height - 30, 100, 20).build(), "config.back"));
         for (ConfigEntry<?> entry : configEntries) {
             entry.initWidgets(this, MARGIN, START_Y, width - 2 * MARGIN);
@@ -395,7 +395,7 @@ public class AvaritiaConfigScreen extends Screen {
     @Override
     public void onClose() {
         ModConfig.save();
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     private abstract static class ConfigEntry<T> {
@@ -519,18 +519,23 @@ public class AvaritiaConfigScreen extends Screen {
 
         @Override
         void initWidgets(AvaritiaConfigScreen screen, int x, int y, int width) {
-            editBox = new RangedEditBox(screen.font, x + width - 100, y + 10, 100, 20, Component.empty(), min, max);
+            editBox = new RangedEditBox(screen.font, x + width - 100, y + 10, 100, 20, Component.empty(), min, max) {
+                @Override
+                public void insertText(String textToWrite) {
+                    String before = this.getValue();
+                    super.insertText(textToWrite);
+                    String after = this.getValue();
+                    if (!after.isEmpty()) {
+                        try {
+                            parser.parse(after);
+                        } catch (NumberFormatException e) {
+                            this.setValue(before);
+                        }
+                    }
+                }
+            };
             editBox.setMaxLength(15);
             editBox.setValue(String.valueOf(currentValue));
-            editBox.setFilter(text -> {
-                if (text.isEmpty()) return true;
-                try {
-                    parser.parse(text);
-                    return true;
-                } catch (NumberFormatException e) {
-                    return false;
-                }
-            });
             editBox.setResponder(text -> {
                 if (!text.isEmpty()) {
                     try {
