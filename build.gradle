@@ -166,6 +166,9 @@ dependencies {
     // MixinExtras — needed by RecipeManagerMixin @Local
     implementation libs.mixinextras
 
+    // Local optional compat jars (JEI 26.2 compileOnly)
+    compileOnly fileTree(dir: '_local_deps', include: ['*.jar'])
+
     // Lombok
     compileOnly libs.lombok
     annotationProcessor libs.lombok
