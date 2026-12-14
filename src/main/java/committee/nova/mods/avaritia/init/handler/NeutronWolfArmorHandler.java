@@ -51,6 +51,9 @@ public final class NeutronWolfArmorHandler {
     private static final double EPSILON = 1.0E-4D;
     private static final int TICK_INTERVAL = 20;
     private static final Identifier HEALTH_MODIFIER_ID = Const.rl("neutron_wolf_armor_health");
+    private static final Identifier DAMAGE_MODIFIER_ID = Const.rl("neutron_wolf_armor_damage");
+    private static final Identifier SPEED_MODIFIER_ID = Const.rl("neutron_wolf_armor_speed");
+    private static final Identifier KB_MODIFIER_ID = Const.rl("neutron_wolf_armor_knockback_resistance");
 
     private NeutronWolfArmorHandler() {
     }
@@ -225,19 +228,36 @@ public final class NeutronWolfArmorHandler {
     }
 
     private static void syncHealthBonus(LivingEntity wolf) {
+        boolean armored = isArmoredWolf(wolf);
         AttributeInstance maxHealth = wolf.getAttribute(Attributes.MAX_HEALTH);
-        if (maxHealth == null) {
+        if (maxHealth != null) {
+            if (armored) {
+                boolean firstApplication = maxHealth.getModifier(HEALTH_MODIFIER_ID) == null;
+                maxHealth.addOrUpdateTransientModifier(new AttributeModifier(HEALTH_MODIFIER_ID,
+                        ModConfig.neutronWolfHealthBonus.get(), AttributeModifier.Operation.ADD_VALUE));
+                if (firstApplication) {
+                    wolf.setHealth(wolf.getMaxHealth());
+                }
+            } else if (maxHealth.removeModifier(HEALTH_MODIFIER_ID)) {
+                wolf.setHealth(Math.min(wolf.getHealth(), wolf.getMaxHealth()));
+            }
+        }
+        syncWolfAttr(wolf.getAttribute(Attributes.ATTACK_DAMAGE), DAMAGE_MODIFIER_ID, 30.0D, armored);
+        syncWolfAttr(wolf.getAttribute(Attributes.MOVEMENT_SPEED), SPEED_MODIFIER_ID, 0.12D, armored);
+        syncWolfAttr(wolf.getAttribute(Attributes.KNOCKBACK_RESISTANCE), KB_MODIFIER_ID, 1.0D, armored);
+        if (armored && wolf.getHealth() < wolf.getMaxHealth()) {
+            wolf.heal(4.0F);
+        }
+    }
+
+    private static void syncWolfAttr(AttributeInstance inst, Identifier id, double amount, boolean active) {
+        if (inst == null) {
             return;
         }
-        if (isArmoredWolf(wolf)) {
-            boolean firstApplication = maxHealth.getModifier(HEALTH_MODIFIER_ID) == null;
-            maxHealth.addOrUpdateTransientModifier(new AttributeModifier(HEALTH_MODIFIER_ID,
-                    ModConfig.neutronWolfHealthBonus.get(), AttributeModifier.Operation.ADD_VALUE));
-            if (firstApplication) {
-                wolf.setHealth(wolf.getMaxHealth());
-            }
-        } else if (maxHealth.removeModifier(HEALTH_MODIFIER_ID)) {
-            wolf.setHealth(Math.min(wolf.getHealth(), wolf.getMaxHealth()));
+        if (active) {
+            inst.addOrUpdateTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_VALUE));
+        } else {
+            inst.removeModifier(id);
         }
     }
 

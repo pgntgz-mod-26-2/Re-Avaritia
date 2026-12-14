@@ -62,8 +62,13 @@ public interface ITierCraftingRecipe extends Recipe<TierInput> {
     }
 
     @Override
+    default boolean isSpecial() {
+        return true;
+    }
+
+    @Override
     default @NotNull PlacementInfo placementInfo() {
-        return PlacementInfo.create(this.getIngredients());
+        return PlacementInfo.NOT_PLACEABLE;
     }
 
     @Override
@@ -73,14 +78,6 @@ public interface ITierCraftingRecipe extends Recipe<TierInput> {
 
     @Override
     default @NotNull List<RecipeDisplay> display() {
-        ItemStack result = this.getResultItem(null);
-        if (result.isEmpty()) {
-            return List.of();
-        }
-        return List.of(new ShapelessCraftingRecipeDisplay(
-                this.getIngredients().stream().map(Ingredient::display).toList(),
-                new SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(result)),
-                new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)
-        ));
+        return List.of();
     }
 }

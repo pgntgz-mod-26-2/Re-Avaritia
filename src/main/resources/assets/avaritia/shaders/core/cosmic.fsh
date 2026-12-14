@@ -30,6 +30,7 @@ in vec4 vertexColor;
 in vec2 texCoord0;
 in vec4 normal;
 in vec3 fPos;
+in vec2 ndcPos;
 
 out vec4 fragColor;
 
@@ -54,7 +55,9 @@ void main (void)
         discard;
     }
 
-    float oneOverExternalScale = 1.0/externalScale;
+    bool isGuiArmor = substrateAlpha > 0.5 && externalScale > 10.0;
+    float effExternalScale = isGuiArmor ? 1.8 : externalScale;
+    float oneOverExternalScale = 1.0 / effExternalScale;
 
     int uvtiles = 16;
 
@@ -67,7 +70,11 @@ void main (void)
     col.b = cos(pulse*M_PI*2) * 0.05 + 0.3;
 
     // get ray from camera to fragment
-    vec4 dir = normalize(vec4(-fPos, 0));
+    // In 26.2 PictureInPictureRenderer, poseStack translates by (width/2, height/2, 0) in ortho space,
+    // so -fPos points diagonally along (+w/2, +h/2, 0). Use centered NDC coords for GUI armor previews.
+    vec4 dir = isGuiArmor
+        ? normalize(vec4(ndcPos.x * 0.35, ndcPos.y * 0.35, 1.0, 0.0))
+        : normalize(vec4(-fPos, 0.0));
 
     // rotate the ray to show the right bit of the sphere for the angle
     float sb = sin(pitch);
@@ -103,9 +110,9 @@ void main (void)
 
         // get UV scaled for layers and offset by time;
         float scale = mult*0.5 + 2.75;
-        float u = rawu * scale * externalScale;
+        float u = rawu * scale * effExternalScale;
         //float v = (rawv + time * 0.00006) * scale * 0.6;
-        float v = (rawv + time * 0.0002 * oneOverExternalScale) * scale * 0.6 * externalScale;
+        float v = (rawv + time * 0.0002 * oneOverExternalScale) * scale * 0.6 * effExternalScale;
 
         vec2 tex = vec2( u, v );
 

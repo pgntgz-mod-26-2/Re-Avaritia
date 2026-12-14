@@ -5,6 +5,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
 import committee.nova.mods.avaritia.Const;
 import net.minecraft.client.renderer.DynamicUniformStorage;
+import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -27,6 +28,7 @@ public final class AvaritiaShaderUniforms {
 
     private static final Map<Effect, GpuBufferSlice> CURRENT_SLICES = new EnumMap<>(Effect.class);
     private static final Map<RenderType, GpuBufferSlice> RENDER_TYPE_SLICES = new IdentityHashMap<>();
+    private static final Map<PreparedRenderType, RenderType> PREPARED_RENDER_TYPES = new IdentityHashMap<>();
 
     private static @Nullable DynamicUniformStorage<CosmicUniform> storage;
     private static @Nullable RenderPipeline activePipeline;
@@ -63,6 +65,26 @@ public final class AvaritiaShaderUniforms {
         }
     }
 
+    public static void registerPrepared(PreparedRenderType prepared, RenderType renderType) {
+        if (prepared != null && renderType != null && RENDER_TYPE_SLICES.containsKey(renderType)) {
+            PREPARED_RENDER_TYPES.put(prepared, renderType);
+        }
+    }
+
+    public static void setActivePrepared(PreparedRenderType prepared) {
+        RenderType rt = PREPARED_RENDER_TYPES.get(prepared);
+        if (rt != null) {
+            activeRenderType = rt;
+        }
+    }
+
+    public static void clearActivePrepared(PreparedRenderType prepared) {
+        RenderType rt = PREPARED_RENDER_TYPES.get(prepared);
+        if (rt != null && activeRenderType == rt) {
+            activeRenderType = null;
+        }
+    }
+
     public static void bindIfAvaritia(RenderPass renderPass) {
         Effect effect = Effect.fromPipeline(activePipeline);
         if (effect == null) {
@@ -86,6 +108,7 @@ public final class AvaritiaShaderUniforms {
     public static void endFrame() {
         CURRENT_SLICES.clear();
         RENDER_TYPE_SLICES.clear();
+        PREPARED_RENDER_TYPES.clear();
         activePipeline = null;
         activeRenderType = null;
         if (storage != null) {

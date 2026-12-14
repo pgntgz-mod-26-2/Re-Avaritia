@@ -124,8 +124,13 @@ public class ExtremeSmithingRecipe implements Recipe<ExtremeSmithingRecipeInput>
     }
 
     @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
+    @Override
     public @NotNull PlacementInfo placementInfo() {
-        return PlacementInfo.create(this.getIngredients());
+        return PlacementInfo.NOT_PLACEABLE;
     }
 
     @Override
@@ -135,17 +140,7 @@ public class ExtremeSmithingRecipe implements Recipe<ExtremeSmithingRecipeInput>
 
     @Override
     public @NotNull List<RecipeDisplay> display() {
-        ItemStack result = this.result.create();
-        if (result.isEmpty()) {
-            return List.of();
-        }
-        return List.of(new SmithingRecipeDisplay(
-                this.template.display(),
-                this.base.display(),
-                this.additions.display(),
-                new SlotDisplay.ItemStackSlotDisplay(this.result),
-                new SlotDisplay.ItemSlotDisplay(ModBlocks.extreme_smithing_table.get().asItem())
-        ));
+        return List.of();
     }
 
     public boolean isIncomplete() {

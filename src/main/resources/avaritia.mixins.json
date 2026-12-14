@@ -17,8 +17,11 @@
     "ApplyExhaustionMixin"
   ],
   "client": [
+    "client.GuiEntityRendererMixin",
+    "client.PreparedRenderTypeMixin",
     "client.RenderPassMixin",
-    "client.RenderSystemMixin"
+    "client.RenderSystemMixin",
+    "client.RenderTypeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

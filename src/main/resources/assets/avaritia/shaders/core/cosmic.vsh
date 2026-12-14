@@ -19,11 +19,13 @@ out vec4 vertexColor;
 out vec2 texCoord0;
 out vec4 normal;
 out vec3 fPos;
+out vec2 ndcPos;
 
 void main() {
     vec3 pos = Position + ModelOffset;
     gl_Position = ProjMat * ModelViewMat * vec4(pos, 1.0);
     fPos = (ModelViewMat * vec4(pos, 1.0)).xyz;
+    ndcPos = gl_Position.xy / max(abs(gl_Position.w), 0.0001);
 
     sphericalVertexDistance = fog_spherical_distance(pos);
     cylindricalVertexDistance = fog_cylindrical_distance(pos);

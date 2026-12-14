@@ -171,83 +171,130 @@ public class InfinityArmorModel<S extends HumanoidRenderState> extends HumanoidM
             pitch = -((float) ((state.xRot * 2.0F) * Math.PI / 360.0D));
         }
 
-        AvaritiaShaderUniforms.set(AvaritiaShaderUniforms.Effect.COSMIC_ARMOR, time % Integer.MAX_VALUE, yaw, pitch, scale, 1.25F, AvaritiaShaders.COSMIC_UVS);
+        AvaritiaShaderUniforms.set(cosmicArmorRenderType, AvaritiaShaderUniforms.Effect.COSMIC_ARMOR, time % Integer.MAX_VALUE, yaw, pitch, scale, 1.25F, AvaritiaShaders.COSMIC_UVS);
 
-        boolean flying = Boolean.TRUE.equals(state.getRenderData(AvaritiaClient.INFINITY_ARMOR_FLYING)) || state.isFallFlying;
-        if (fullInfinityArmor && flying) {
+        // 穿戴全套无尽护甲时在所有状态下始终显示无尽光环/翅膀
+        if (fullInfinityArmor) {
             poseStack.pushPose();
             ModelPart leftWing = root.getChild("left_wing");
             ModelPart rightWing = root.getChild("right_wing");
-            submitPart(poseStack, output, wingRenderType, leftWing, packedLight, packedOverlay, WHITE);
-            submitPart(poseStack, output, wingRenderType, rightWing, packedLight, packedOverlay, WHITE);
+            submitPart(poseStack, output, 2, wingRenderType, leftWing, packedLight, packedOverlay, WHITE);
+            submitPart(poseStack, output, 2, wingRenderType, rightWing, packedLight, packedOverlay, WHITE);
 
-            submitPart(poseStack, output, cosmicArmorRenderType, leftWing, Res.ARMOR_WING_MASK::wrap, packedLight, packedOverlay, WHITE);
-            submitPart(poseStack, output, cosmicArmorRenderType, rightWing, Res.ARMOR_WING_MASK::wrap, packedLight, packedOverlay, WHITE);
+            submitPart(poseStack, output, 3, cosmicArmorRenderType, leftWing, Res.ARMOR_WING_MASK::wrap, packedLight, packedOverlay, WHITE);
+            submitPart(poseStack, output, 3, cosmicArmorRenderType, rightWing, Res.ARMOR_WING_MASK::wrap, packedLight, packedOverlay, WHITE);
 
             int wingGlow = ARGB.colorFromFloat((float) (pulseMagSqr * 0.5D), 0.84F, 1.0F, 0.95F);
-            submitPart(poseStack, output, AvaritiaRenderTypes.WingGlow(Res.WING_GLOW_TEX), leftWing, packedLight, packedOverlay, wingGlow);
-            submitPart(poseStack, output, AvaritiaRenderTypes.WingGlow(Res.WING_GLOW_TEX), rightWing, packedLight, packedOverlay, wingGlow);
+            submitPart(poseStack, output, 4, AvaritiaRenderTypes.WingGlow(Res.WING_GLOW_TEX), leftWing, packedLight, packedOverlay, wingGlow);
+            submitPart(poseStack, output, 4, AvaritiaRenderTypes.WingGlow(Res.WING_GLOW_TEX), rightWing, packedLight, packedOverlay, wingGlow);
             poseStack.popPose();
         }
 
-        if (headItem == ModItems.infinity_helmet.get()) {
+        boolean hideHead = isArmorSlotHidden("helmetOpacity");
+        boolean hideChest = isArmorSlotHidden("chestOpacity");
+        boolean hideLegs = isArmorSlotHidden("legsOpacity");
+        boolean hideFeet = isArmorSlotHidden("bootsOpacity");
+
+        if (headItem == ModItems.infinity_helmet.get() && !hideHead) {
             poseStack.pushPose();
 
             ModelPart helmetEye = this.root.getChild("helmet_eye");
-            submitPart(poseStack, output, cosmicArmorRenderType, helmetEye, Res.ARMOR_MASK::wrap, packedLight, packedOverlay, WHITE);
+            submitPart(poseStack, output, 3, cosmicArmorRenderType, helmetEye, Res.ARMOR_MASK::wrap, packedLight, packedOverlay, WHITE);
 
             poseStack.popPose();
         }
 
-        if (chestItem == ModItems.infinity_chestplate.get()) {
+        if (chestItem == ModItems.infinity_chestplate.get() && !hideChest) {
             poseStack.pushPose();
 
             ModelPart body = this.bodyRoot.getChild("body");
-            submitPart(poseStack, output, cosmicArmorRenderType, body, Res.ARMOR_MASK::wrap, packedLight, packedOverlay, WHITE);
+            submitPart(poseStack, output, 3, cosmicArmorRenderType, body, Res.ARMOR_MASK::wrap, packedLight, packedOverlay, WHITE);
             int eyeGlow = ARGB.colorFromFloat((float) (pulseMagSqr * 0.5D), 0.84F, 1.0F, 0.95F);
-            submitPart(poseStack, output, AvaritiaRenderTypes.WingGlow(Res.EYE_TEX), body, packedLight, packedOverlay, eyeGlow);
+            submitPart(poseStack, output, 4, AvaritiaRenderTypes.WingGlow(Res.EYE_TEX), body, packedLight, packedOverlay, eyeGlow);
             ModelPart leftArm = this.bodyRoot.getChild("left_arm");
-            submitPart(poseStack, output, cosmicArmorRenderType, leftArm, Res.ARMOR_MASK::wrap, packedLight, packedOverlay, WHITE);
-            submitPart(poseStack, output, AvaritiaRenderTypes.WingGlow(Res.EYE_TEX), leftArm, packedLight, packedOverlay, eyeGlow);
+            submitPart(poseStack, output, 3, cosmicArmorRenderType, leftArm, Res.ARMOR_MASK::wrap, packedLight, packedOverlay, WHITE);
+            submitPart(poseStack, output, 4, AvaritiaRenderTypes.WingGlow(Res.EYE_TEX), leftArm, packedLight, packedOverlay, eyeGlow);
             ModelPart rightArm = this.bodyRoot.getChild("right_arm");
-            submitPart(poseStack, output, cosmicArmorRenderType, rightArm, Res.ARMOR_MASK::wrap, packedLight, packedOverlay, WHITE);
-            submitPart(poseStack, output, AvaritiaRenderTypes.WingGlow(Res.EYE_TEX), rightArm, packedLight, packedOverlay, eyeGlow);
+            submitPart(poseStack, output, 3, cosmicArmorRenderType, rightArm, Res.ARMOR_MASK::wrap, packedLight, packedOverlay, WHITE);
+            submitPart(poseStack, output, 4, AvaritiaRenderTypes.WingGlow(Res.EYE_TEX), rightArm, packedLight, packedOverlay, eyeGlow);
 
             poseStack.popPose();
         }
 
-        if (legsItem == ModItems.infinity_pants.get()) {
+        if (legsItem == ModItems.infinity_pants.get() && !hideLegs) {
             poseStack.pushPose();
 
             ModelPart leftLeg = this.bodyRoot.getChild("left_leg");
-            submitPart(poseStack, output, cosmicArmorRenderType, leftLeg, Res.ARMOR_MASK::wrap, packedLight, packedOverlay, WHITE);
+            submitPart(poseStack, output, 3, cosmicArmorRenderType, leftLeg, Res.ARMOR_MASK::wrap, packedLight, packedOverlay, WHITE);
             int legGlow = ARGB.colorFromFloat((float) (pulseMagSqr * 0.5D), 0.84F, 1.0F, 0.95F);
-            submitPart(poseStack, output, AvaritiaRenderTypes.WingGlow(Res.EYE_TEX), leftLeg, packedLight, packedOverlay, legGlow);
+            submitPart(poseStack, output, 4, AvaritiaRenderTypes.WingGlow(Res.EYE_TEX), leftLeg, packedLight, packedOverlay, legGlow);
             ModelPart rightLeg = this.bodyRoot.getChild("right_leg");
-            submitPart(poseStack, output, cosmicArmorRenderType, rightLeg, Res.ARMOR_MASK::wrap, packedLight, packedOverlay, WHITE);
-            submitPart(poseStack, output, AvaritiaRenderTypes.WingGlow(Res.EYE_TEX), rightLeg, packedLight, packedOverlay, legGlow);
+            submitPart(poseStack, output, 3, cosmicArmorRenderType, rightLeg, Res.ARMOR_MASK::wrap, packedLight, packedOverlay, WHITE);
+            submitPart(poseStack, output, 4, AvaritiaRenderTypes.WingGlow(Res.EYE_TEX), rightLeg, packedLight, packedOverlay, legGlow);
 
             poseStack.popPose();
         }
 
-        if (feetItem == ModItems.infinity_boots.get()) {
+        if (feetItem == ModItems.infinity_boots.get() && !hideFeet) {
             poseStack.pushPose();
 
             ModelPart leftBoot = this.bodyRoot.getChild("left_boot");
-            submitPart(poseStack, output, cosmicArmorRenderType, leftBoot, Res.ARMOR_MASK::wrap, packedLight, packedOverlay, WHITE);
+            submitPart(poseStack, output, 3, cosmicArmorRenderType, leftBoot, Res.ARMOR_MASK::wrap, packedLight, packedOverlay, WHITE);
             ModelPart rightBoot = this.bodyRoot.getChild("right_boot");
-            submitPart(poseStack, output, cosmicArmorRenderType, rightBoot, Res.ARMOR_MASK::wrap, packedLight, packedOverlay, WHITE);
+            submitPart(poseStack, output, 3, cosmicArmorRenderType, rightBoot, Res.ARMOR_MASK::wrap, packedLight, packedOverlay, WHITE);
 
             poseStack.popPose();
         }
 
-        if (fullInfinityArmor) {
-            submitBodyParts(poseStack, output, cosmicArmorRenderType, Res.ARMOR_MASK_INV::wrap, packedLight, packedOverlay, WHITE);
+        if (fullInfinityArmor && !hideChest && !hideLegs && !AvaritiaClient.inventoryRender) {
+            submitBodyParts(poseStack, output, 0, cosmicArmorRenderType, Res.ARMOR_MASK_INV::wrap, packedLight, packedOverlay, WHITE);
         }
     }
 
-    private void submitBodyParts(PoseStack poseStack, SubmitNodeCollector output, RenderType renderType, Function<VertexConsumer, VertexConsumer> wrapper, int packedLight, int packedOverlay, int color) {
-        output.submitCustomGeometry(poseStack, renderType, (pose, vertexConsumer) -> {
+    private static boolean armorHiderChecked = false;
+    private static java.lang.reflect.Field ahConfigManagerField;
+    private static java.lang.reflect.Method ahGetLocalConfigMethod;
+    private static java.lang.reflect.Method ahIsGloballyDisabledMethod;
+
+    private static boolean isArmorSlotHidden(String fieldName) {
+        try {
+            if (!armorHiderChecked) {
+                armorHiderChecked = true;
+                Class<?> clientCls = Class.forName("de.zannagh.armorhider.client.ArmorHiderClient");
+                ahConfigManagerField = clientCls.getField("CLIENT_CONFIG_MANAGER");
+                Class<?> apiCls = Class.forName("de.zannagh.armorhider.api.ArmorHiderPlayerConfigApi");
+                ahGetLocalConfigMethod = apiCls.getMethod("getLocalPlayerConfig");
+                ahIsGloballyDisabledMethod = apiCls.getMethod("isArmorHiderGloballyDisabled");
+            }
+            if (ahConfigManagerField == null) {
+                return false;
+            }
+            Object manager = ahConfigManagerField.get(null);
+            if (manager == null) {
+                return false;
+            }
+            if (Boolean.TRUE.equals(ahIsGloballyDisabledMethod.invoke(manager))) {
+                return false;
+            }
+            Object cfg = ahGetLocalConfigMethod.invoke(manager);
+            if (cfg == null) {
+                return false;
+            }
+            Object opacityItem = cfg.getClass().getField(fieldName).get(cfg);
+            if (opacityItem == null) {
+                return false;
+            }
+            Object val = opacityItem.getClass().getMethod("getValue").invoke(opacityItem);
+            if (val instanceof Number n) {
+                return n.doubleValue() <= 0.05D;
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    private void submitBodyParts(PoseStack poseStack, SubmitNodeCollector output, int order, RenderType renderType, Function<VertexConsumer, VertexConsumer> wrapper, int packedLight, int packedOverlay, int color) {
+        output.order(order).submitCustomGeometry(poseStack, renderType, (pose, vertexConsumer) -> {
             PoseStack modelPose = new PoseStack();
             modelPose.last().set(pose);
             VertexConsumer wrapped = wrapper.apply(vertexConsumer);
@@ -259,16 +306,16 @@ public class InfinityArmorModel<S extends HumanoidRenderState> extends HumanoidM
         });
     }
 
-    private void submitPart(PoseStack poseStack, SubmitNodeCollector output, RenderType renderType, ModelPart part, int packedLight, int packedOverlay, int color) {
-        output.submitCustomGeometry(poseStack, renderType, (pose, vertexConsumer) -> {
+    private void submitPart(PoseStack poseStack, SubmitNodeCollector output, int order, RenderType renderType, ModelPart part, int packedLight, int packedOverlay, int color) {
+        output.order(order).submitCustomGeometry(poseStack, renderType, (pose, vertexConsumer) -> {
             PoseStack modelPose = new PoseStack();
             modelPose.last().set(pose);
             part.render(modelPose, vertexConsumer, packedLight, packedOverlay, color);
         });
     }
 
-    private void submitPart(PoseStack poseStack, SubmitNodeCollector output, RenderType renderType, ModelPart part, Function<VertexConsumer, VertexConsumer> wrapper, int packedLight, int packedOverlay, int color) {
-        output.submitCustomGeometry(poseStack, renderType, (pose, vertexConsumer) -> {
+    private void submitPart(PoseStack poseStack, SubmitNodeCollector output, int order, RenderType renderType, ModelPart part, Function<VertexConsumer, VertexConsumer> wrapper, int packedLight, int packedOverlay, int color) {
+        output.order(order).submitCustomGeometry(poseStack, renderType, (pose, vertexConsumer) -> {
             PoseStack modelPose = new PoseStack();
             modelPose.last().set(pose);
             part.render(modelPose, wrapper.apply(vertexConsumer), packedLight, packedOverlay, color);

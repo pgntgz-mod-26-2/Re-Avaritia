@@ -44,7 +44,7 @@ public class NeutronHorseArmorItem extends Item implements InitEnchantItem {
 
     @Override
     public int getEnchantmentLevel(@NonNull ItemInstance stack, @NonNull Holder<Enchantment> enchantment) {
-        return 10;
+        return Math.max(super.getEnchantmentLevel(stack, enchantment), getInitEnchantLevel(stack, enchantment));
     }
 
 

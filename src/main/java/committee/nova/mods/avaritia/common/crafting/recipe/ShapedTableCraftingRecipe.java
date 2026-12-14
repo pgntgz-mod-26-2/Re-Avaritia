@@ -108,18 +108,12 @@ public class ShapedTableCraftingRecipe implements ITierCraftingRecipe {
 
     @Override
     public @NotNull PlacementInfo placementInfo() {
-        return PlacementInfo.createFromOptionals(this.pattern.ingredients());
+        return PlacementInfo.NOT_PLACEABLE;
     }
 
     @Override
     public @NotNull List<RecipeDisplay> display() {
-        return List.of(new ShapedCraftingRecipeDisplay(
-                this.pattern.width(),
-                this.pattern.height(),
-                this.pattern.ingredients().stream().map(Ingredient::optionalIngredientToDisplay).toList(),
-                new SlotDisplay.ItemStackSlotDisplay(this.result),
-                new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)
-        ));
+        return List.of();
     }
 
     @Override
