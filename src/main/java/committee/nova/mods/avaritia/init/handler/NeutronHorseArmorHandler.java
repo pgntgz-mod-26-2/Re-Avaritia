@@ -7,6 +7,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -14,14 +16,20 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FrostedIceBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import java.util.List;
+import java.util.WeakHashMap;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -43,6 +51,13 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 public final class NeutronHorseArmorHandler {
     private static final int SYNC_INTERVAL = 5;
     private static final int FROST_RADIUS = 5;
+    private static final double CRUSH_MIN_SPEED = 0.14D;
+    private static final float CRUSH_BASE_DAMAGE = 24.0F;
+    private static final double CRUSH_SPEED_DAMAGE_SCALE = 110.0D;
+    private static final float CRUSH_MAX_DAMAGE = 120.0F;
+    private static final int CRUSH_COOLDOWN_TICKS = 8;
+
+    private static final WeakHashMap<LivingEntity, Long> CRUSH_COOLDOWNS = new WeakHashMap<>();
 
     private static final Identifier HEALTH_MOD_ID = Const.rl("neutron_horse_armor_health");
     private static final Identifier SPEED_MOD_ID = Const.rl("neutron_horse_armor_speed");
@@ -121,6 +136,68 @@ public final class NeutronHorseArmorHandler {
         }
         if (armored && (horse.onGround() || horse.isInWater()) && horse.level() instanceof ServerLevel level) {
             applyFrostWalker(level, horse);
+        }
+        if (armored && horse.level() instanceof ServerLevel level) {
+            applyRammingDamage(level, horse);
+        }
+    }
+
+    private static void applyRammingDamage(ServerLevel level, AbstractHorse horse) {
+        Vec3 movement = horse.getDeltaMovement();
+        double horizSpeed = Math.hypot(movement.x, movement.z);
+        double distSpeed = Math.hypot(horse.getX() - horse.xo, horse.getZ() - horse.zo);
+        double speed = Math.max(horizSpeed, distSpeed);
+        if (speed < CRUSH_MIN_SPEED) {
+            return;
+        }
+
+        LivingEntity rider = horse.getControllingPassenger() instanceof LivingEntity living ? living : null;
+        AABB hitBox = horse.getBoundingBox().inflate(0.9D, 0.35D, 0.9D);
+        List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, hitBox, entity -> {
+            if (!entity.isAlive() || entity == horse || entity == rider || horse.hasPassenger(entity)) {
+                return false;
+            }
+            if (entity instanceof Player p && (p.isCreative() || p.isSpectator())) {
+                return false;
+            }
+            if (rider != null && entity instanceof TamableAnimal tamable && tamable.isOwnedBy(rider)) {
+                return false;
+            }
+            return true;
+        });
+        if (targets.isEmpty()) {
+            return;
+        }
+
+        long now = level.getGameTime();
+        float damage = Math.min(CRUSH_MAX_DAMAGE, CRUSH_BASE_DAMAGE + (float) (speed * CRUSH_SPEED_DAMAGE_SCALE));
+        DamageSource source = rider != null
+                ? horse.damageSources().mobAttack(rider)
+                : horse.damageSources().mobAttack(horse);
+        Vec3 dir = speed > 1.0E-4D
+                ? new Vec3(horse.getX() - horse.xo, 0.0D, horse.getZ() - horse.zo).normalize()
+                : horse.getLookAngle().multiply(1.0D, 0.0D, 1.0D).normalize();
+
+        boolean hitAny = false;
+        for (LivingEntity target : targets) {
+            Long lastTick = CRUSH_COOLDOWNS.get(target);
+            if (lastTick != null && now - lastTick >= 0 && now - lastTick < CRUSH_COOLDOWN_TICKS) {
+                continue;
+            }
+            CRUSH_COOLDOWNS.put(target, now);
+            if (target.hurtServer(level, source, damage)) {
+                hitAny = true;
+                double knock = Math.min(2.4D, 1.1D + speed * 2.5D);
+                target.push(dir.x * knock, 0.45D + Math.min(0.45D, speed * 0.6D), dir.z * knock);
+                target.hurtMarked = true;
+                level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(), 10, 0.35D, 0.3D, 0.35D, 0.2D);
+                level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + 0.6D, target.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
+            }
+        }
+        if (hitAny) {
+            float pitch = (float) Mth.clamp(0.8D + speed * 0.8D, 0.8D, 1.4D);
+            level.playSound(null, horse.getX(), horse.getY(), horse.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.NEUTRAL, 1.2F, pitch);
+            level.playSound(null, horse.getX(), horse.getY(), horse.getZ(), SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 0.45F, 1.3F);
         }
     }
 

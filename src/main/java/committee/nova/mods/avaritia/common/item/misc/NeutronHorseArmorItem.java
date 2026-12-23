@@ -83,5 +83,6 @@ public class NeutronHorseArmorItem extends Item implements InitEnchantItem {
         this.FROST_WALKER.appendHoverText(context, builder);
         this.ALL_DAMAGE_PROTECTION.appendHoverText(context, builder);
         this.FALL_PROTECTION.appendHoverText(context, builder);
+        builder.accept(Component.translatable("tooltip.avaritia.neutron_horse_armor.crush").withStyle(net.minecraft.ChatFormatting.GOLD));
     }
 }
